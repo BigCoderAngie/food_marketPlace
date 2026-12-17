@@ -50,8 +50,7 @@
 <!-- Food card used in grids -->
 <a th:fragment="foodCard(f)" class="food" th:href="@{/food/{id}(id=${f.id})}">
     <div class="thumb">
-        <img th:if="${f.photoPath}" th:src="${f.photoPath}" th:alt="${f.name}" loading="lazy">
-        <span th:unless="${f.photoPath}" th:text="${f.category != null and f.category.icon != null ? f.category.icon : '🍽️'}">🍲</span>
+        <img th:with="src=${@photos.food(f)}" th:src="${src}" th:alt="${f.name}" loading="lazy">
     </div>
     <div class="body">
         <div class="name" th:text="${f.name}">Oshifima</div>
@@ -118,6 +117,7 @@
         <a th:href="@{/seller/profile}" th:classappend="${currentPath == '/seller/profile'} ? 'active'">Profile &amp; delivery</a>
         <a th:href="@{/seller/reviews}" th:classappend="${currentPath == '/seller/reviews'} ? 'active'">Reviews</a>
         <a th:href="@{/seller/reports}" th:classappend="${currentPath == '/seller/reports'} ? 'active'">Reports</a>
+        <a th:href="@{/seller/fees}" th:classappend="${currentPath == '/seller/fees'} ? 'active'">Fees</a>
     </div>
 </nav>
 
@@ -127,6 +127,10 @@
     </div>
     <div class="flash error" th:if="${seller.status.name() == 'REJECTED'}">
         <strong>Your application was not approved.</strong> <span th:text="${seller.statusNote}"></span>
+    </div>
+    <div class="flash error" th:if="${seller.feesHold}">
+        <strong>Your shop is on hold because your Eat.na fees are overdue.</strong> Customers can't see or order from you until they're paid.
+        <a th:href="@{/seller/fees}">See what you owe</a>
     </div>
     <div class="flash info" th:if="${seller.paused}">
         <strong>Your storefront is paused.</strong> Customers can see your shop but can't order.
@@ -139,6 +143,7 @@
         <a th:href="@{/admin}" th:classappend="${currentPath == '/admin'} ? 'active'">Dashboard</a>
         <a th:href="@{/admin/sellers}" th:classappend="${currentPath == '/admin/sellers'} ? 'active'">Sellers</a>
         <a th:href="@{/admin/orders}" th:classappend="${#strings.startsWith(currentPath, '/admin/orders')} ? 'active'">Orders</a>
+        <a th:href="@{/admin/fees}" th:classappend="${currentPath == '/admin/fees'} ? 'active'">Fees</a>
         <a th:href="@{/admin/reviews}" th:classappend="${currentPath == '/admin/reviews'} ? 'active'">Reviews</a>
         <a th:href="@{/admin/categories}" th:classappend="${currentPath == '/admin/categories'} ? 'active'">Categories</a>
         <a th:href="@{/admin/users}" th:classappend="${currentPath == '/admin/users'} ? 'active'">Users</a>

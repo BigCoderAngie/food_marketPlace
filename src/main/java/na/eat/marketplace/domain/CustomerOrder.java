@@ -81,6 +81,9 @@ public class CustomerOrder {
 
     private Instant closedAt;
 
+    /** When the food changed hands (collected or delivered); orders left open after this auto-complete. */
+    private Instant handedOverAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<OrderItem> items = new ArrayList<>();

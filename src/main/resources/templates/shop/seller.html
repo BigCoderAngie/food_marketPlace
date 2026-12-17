@@ -26,7 +26,7 @@
             <strong>Delivers to:</strong>
             <span th:each="z, st : ${seller.deliveryZones}"><span th:text="|${z.suburb} (${@fmt.money(z.fee)})|"></span><span th:unless="${st.last}">, </span></span>
         </div>
-        <div class="flash info" style="margin:12px 0 0" th:if="${seller.paused}">This seller is not taking orders right now.</div>
+        <div class="flash info" style="margin:12px 0 0" th:if="${seller.paused or seller.feesHold}">This seller is not taking orders right now.</div>
     </div>
 
     <th:block th:each="group : ${menu}">

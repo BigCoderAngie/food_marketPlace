@@ -1,6 +1,8 @@
 package na.eat.marketplace.web.admin;
 
+import na.eat.marketplace.domain.CommissionStatement;
 import na.eat.marketplace.domain.OrderStatus;
+import na.eat.marketplace.domain.StatementStatus;
 import na.eat.marketplace.repo.AuditLogRepository;
 import na.eat.marketplace.repo.NotificationRepository;
 import na.eat.marketplace.repo.OrderRepository;
@@ -12,6 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.stream.Stream;
 
 /** Admin website (SRS 7.3, section 13). */
 @Controller
@@ -27,11 +35,13 @@ public class AdminController {
     private final UserRepository users;
     private final AuditLogRepository auditLogs;
     private final NotificationRepository notificationRepo;
+    private final CommissionService commission;
     private final CurrentUser currentUser;
 
     public AdminController(SellerService sellers, OrderService orders, ReviewService reviews, MenuService menus,
                            ReportService reports, OrderRepository orderRepo, UserRepository users,
-                           AuditLogRepository auditLogs, NotificationRepository notificationRepo, CurrentUser currentUser) {
+                           AuditLogRepository auditLogs, NotificationRepository notificationRepo,
+                           CommissionService commission, CurrentUser currentUser) {
         this.sellers = sellers;
         this.orders = orders;
         this.reviews = reviews;
@@ -41,6 +51,7 @@ public class AdminController {
         this.users = users;
         this.auditLogs = auditLogs;
         this.notificationRepo = notificationRepo;
+        this.commission = commission;
         this.currentUser = currentUser;
     }
 
@@ -74,6 +85,48 @@ public class AdminController {
         }
         flash.addFlashAttribute("ok", "Seller updated.");
         return "redirect:/admin/sellers";
+    }
+
+    @GetMapping("/fees")
+    @Transactional(readOnly = true)
+    public String fees(Model model) {
+        List<CommissionStatement> all = commission.all();
+        LocalDate today = commission.today();
+        model.addAttribute("statements", all);
+        model.addAttribute("today", today);
+        model.addAttribute("rate", commission.ratePercent());
+        model.addAttribute("outstanding", total(all.stream().filter(s -> s.getStatus() == StatementStatus.DUE)));
+        model.addAttribute("overdue", total(all.stream().filter(s -> s.isOverdue(today))));
+        model.addAttribute("collected", total(all.stream().filter(s -> s.getStatus() == StatementStatus.PAID)));
+        model.addAttribute("lastMonth", YearMonth.from(today).minusMonths(1));
+        return "admin/fees";
+    }
+
+    @PostMapping("/fees/issue")
+    public String issueFees(RedirectAttributes flash) {
+        int n = commission.issue(YearMonth.from(commission.today()).minusMonths(1));
+        flash.addFlashAttribute("ok", n == 0 ? "No new statements: last month is already billed or had no completed orders."
+                : n + " statement" + (n == 1 ? "" : "s") + " issued.");
+        return "redirect:/admin/fees";
+    }
+
+    @PostMapping("/fees/{id}/{action}")
+    public String feeAction(@PathVariable Long id, @PathVariable String action,
+                            @RequestParam(required = false) String note, RedirectAttributes flash) {
+        String actor = currentUser.label();
+        String done = switch (action) {
+            case "paid" -> { commission.markPaid(id, note, actor); yield "Marked as paid."; }
+            case "waive" -> { commission.waive(id, note, actor); yield "Fees waived."; }
+            case "hold" -> { commission.hold(id, actor); yield "Shop put on hold until the fees are paid."; }
+            case "release" -> { commission.releaseHold(id, actor); yield "Hold lifted."; }
+            default -> throw new BusinessException("Unknown action.");
+        };
+        flash.addFlashAttribute("ok", done);
+        return "redirect:/admin/fees";
+    }
+
+    private static BigDecimal total(Stream<CommissionStatement> s) {
+        return s.map(CommissionStatement::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @GetMapping("/orders")

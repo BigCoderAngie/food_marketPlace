@@ -23,7 +23,7 @@ public interface SellerRepository extends JpaRepository<Seller, Long> {
 
     long countByStatus(SellerStatus status);
 
-    @Query("select s from Seller s where s.status = na.eat.marketplace.domain.SellerStatus.VERIFIED and s.paused = false order by s.ratingAverage desc nulls last, s.completedOrders desc")
+    @Query("select s from Seller s where s.status = na.eat.marketplace.domain.SellerStatus.VERIFIED and s.paused = false and s.feesHold = false order by s.ratingAverage desc nulls last, s.completedOrders desc")
     List<Seller> findPublic();
 
     @Query("select distinct s.suburb from Seller s where s.status = na.eat.marketplace.domain.SellerStatus.VERIFIED order by s.suburb")

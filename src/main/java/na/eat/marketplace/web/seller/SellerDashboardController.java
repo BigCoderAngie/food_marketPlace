@@ -22,14 +22,16 @@ public class SellerDashboardController {
     private final ReportService reports;
     private final ReviewService reviews;
     private final MenuService menus;
+    private final CommissionService commission;
 
     public SellerDashboardController(SellerSupport support, OrderService orders, ReportService reports,
-                                     ReviewService reviews, MenuService menus) {
+                                     ReviewService reviews, MenuService menus, CommissionService commission) {
         this.support = support;
         this.orders = orders;
         this.reports = reports;
         this.reviews = reviews;
         this.menus = menus;
+        this.commission = commission;
     }
 
     @GetMapping
@@ -110,5 +112,19 @@ public class SellerDashboardController {
         model.addAttribute("seller", s);
         model.addAttribute("report", reports.forSeller(s, d));
         return "seller/reports";
+    }
+
+    @GetMapping("/fees")
+    @Transactional(readOnly = true)
+    public String fees(Model model) {
+        Seller s = support.seller();
+        model.addAttribute("seller", s);
+        model.addAttribute("running", commission.thisMonth(s));
+        model.addAttribute("statements", commission.forSeller(s));
+        model.addAttribute("rate", commission.ratePercent());
+        model.addAttribute("payTo", commission.paymentInstructions());
+        model.addAttribute("today", commission.today());
+        model.addAttribute("commission", commission);
+        return "seller/fees";
     }
 }

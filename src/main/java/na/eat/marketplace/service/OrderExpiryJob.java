@@ -15,5 +15,6 @@ public class OrderExpiryJob {
     @Scheduled(fixedDelayString = "${eatna.expiry-check-ms:30000}", initialDelay = 10000)
     public void run() {
         orders.expireOverdue();
+        orders.autoCompleteHandedOver();
     }
 }

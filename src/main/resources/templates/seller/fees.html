@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Fees')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: sellerNav}"></nav>
+<main class="wrap">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+    <th:block th:replace="~{fragments/layout :: sellerBanner(${seller})}"></th:block>
+    <h1>Fees</h1>
+    <p class="muted">Listing on Eat.na is free. Each month you pay <strong th:text="${rate}">8%</strong> of the food you sold through
+        completed orders. Delivery fees and rejected, expired or cancelled orders are never charged.</p>
+
+    <div class="grid three">
+        <div class="stat"><div class="n" th:text="${#lists.size(running.orders())}">0</div>
+            <div class="l" th:text="|Completed orders in ${#temporals.format(running.month().atDay(1), 'MMMM')} so far|">Completed orders</div></div>
+        <div class="stat"><div class="n" th:text="${@fmt.money(running.sales())}">N$ 0</div><div class="l">Food sales so far</div></div>
+        <div class="stat"><div class="n" th:text="${@fmt.money(running.commission())}">N$ 0</div>
+            <div class="l">Fees so far, billed at the start of next month</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+        <h3>How to pay</h3>
+        <p th:text="${payTo}">EFT to Eat.na.</p>
+        <p class="small muted" style="margin:0">Use the statement reference (for example <code>FEE-12-202610</code>) so we can match your payment.
+            Pay within the due date to keep your shop open.</p>
+    </div>
+
+    <h2>Statements</h2>
+    <div class="card" th:if="${#lists.isEmpty(statements)}"><p class="muted" style="margin:0">No statements yet. Your first one arrives at the start of the month after your first completed order.</p></div>
+    <div class="card" th:each="s : ${statements}" th:with="overdue=${s.isOverdue(today)}" th:style="${overdue} ? 'border-color:#f1b5b5'">
+        <div class="row" style="justify-content:space-between">
+            <div>
+                <strong th:text="${s.periodLabel}">October 2026</strong>
+                <span class="badge" th:classappend="${overdue} ? 'red' : (${s.status.name() == 'DUE'} ? 'amber' : 'green')"
+                      th:text="${overdue} ? 'Overdue' : ${s.status.label}">Due</span>
+                <div class="small muted" th:text="|${s.orderCount} order${s.orderCount == 1 ? '' : 's'} · sales ${@fmt.money(s.sales)} · ${s.ratePercent}|"></div>
+                <div class="small" th:text="|Reference ${s.reference}|"></div>
+            </div>
+            <div class="right">
+                <div class="price" style="font-size:1.2rem" th:text="${@fmt.money(s.amount)}">N$ 120.00</div>
+                <div class="small muted" th:if="${s.status.name() == 'DUE'}" th:text="|Due ${#temporals.format(s.dueDate, 'd MMM yyyy')}|"></div>
+                <div class="small muted" th:if="${s.status.name() == 'PAID'}" th:text="|Paid ${@fmt.dateTime(s.paidAt)}|"></div>
+                <div class="small muted" th:if="${s.status.name() == 'WAIVED'}" th:text="|Waived: ${s.note}|"></div>
+            </div>
+        </div>
+        <details style="margin-top:8px">
+            <summary class="small">Orders on this statement</summary>
+            <div class="table-wrap">
+                <table class="small">
+                    <tr><th>Order</th><th>Completed</th><th class="right">Food</th><th class="right">Fee</th></tr>
+                    <tr th:each="o : ${commission.ordersFor(s)}">
+                        <td><a th:href="@{/seller/orders/{c}(c=${o.code})}" th:text="${o.code}">EAT-1</a></td>
+                        <td th:text="${@fmt.dateTime(o.closedAt)}"></td>
+                        <td class="right" th:text="${@fmt.money(o.subtotal)}"></td>
+                        <td class="right" th:text="${@fmt.money(s.feeOn(o.subtotal))}"></td>
+                    </tr>
+                </table>
+            </div>
+        </details>
+    </div>
+</main>
+</body>
+</html>

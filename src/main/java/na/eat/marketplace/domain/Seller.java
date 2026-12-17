@@ -66,6 +66,10 @@ public class Seller {
     /** FR-SL-05: storefront paused without deleting the account. */
     private boolean paused = false;
 
+    /** Set by an admin when commission statements are overdue; works like a pause the seller can't lift. */
+    @Column(columnDefinition = "boolean default false not null")
+    private boolean feesHold = false;
+
     /** Minutes the seller has to accept an order before it expires. */
     private int acceptWindowMinutes = 10;
 
@@ -94,7 +98,7 @@ public class Seller {
     private int completedOrders;
 
     public boolean isPublic() {
-        return status == SellerStatus.VERIFIED && !paused;
+        return status == SellerStatus.VERIFIED && !paused && !feesHold;
     }
 
     public boolean isOpenForOrders() {

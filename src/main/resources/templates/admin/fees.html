@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Fees')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<main class="wrap">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+    <div class="row" style="justify-content:space-between">
+        <div>
+            <h1 style="margin:0">Fees</h1>
+            <p class="muted small" th:text="|Commission is ${rate} of completed orders' food subtotal, billed monthly. Statements are issued automatically each day for the previous month.|"></p>
+        </div>
+        <form th:action="@{/admin/fees/issue}" method="post">
+            <button class="btn secondary small" type="submit" th:text="|Issue ${#temporals.format(lastMonth.atDay(1), 'MMMM')} statements now|">Issue now</button>
+        </form>
+    </div>
+
+    <div class="grid three" style="margin:12px 0">
+        <div class="stat"><div class="n" th:text="${@fmt.money(outstanding)}">N$ 0</div><div class="l">Outstanding</div></div>
+        <div class="stat"><div class="n" style="color:var(--red)" th:text="${@fmt.money(overdue)}">N$ 0</div><div class="l">Overdue</div></div>
+        <div class="stat"><div class="n" style="color:var(--green-dark)" th:text="${@fmt.money(collected)}">N$ 0</div><div class="l">Collected</div></div>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(statements)}"><p class="muted" style="margin:0">No statements yet. They appear after the first month with completed orders.</p></div>
+    <div class="card" th:each="s : ${statements}" th:with="overdue=${s.isOverdue(today)}" th:style="${overdue} ? 'border-color:#f1b5b5'">
+        <div class="row" style="justify-content:space-between">
+            <div>
+                <strong th:text="${s.seller.name}">Seller</strong> · <span th:text="${s.periodLabel}">October 2026</span>
+                <span class="badge" th:classappend="${overdue} ? 'red' : (${s.status.name() == 'DUE'} ? 'amber' : 'green')"
+                      th:text="${overdue} ? 'Overdue' : ${s.status.label}">Due</span>
+                <span class="badge red" th:if="${s.seller.feesHold}">Shop on hold</span>
+                <div class="small muted" th:text="|${s.reference} · ${s.orderCount} order${s.orderCount == 1 ? '' : 's'} · sales ${@fmt.money(s.sales)} · ${s.ratePercent}|"></div>
+                <div class="small muted" th:if="${s.status.name() == 'DUE'}" th:text="|Due ${#temporals.format(s.dueDate, 'd MMM yyyy')} · owner ${s.seller.owner.name} (${s.seller.owner.contact})|"></div>
+                <div class="small muted" th:if="${s.status.name() == 'PAID'}" th:text="|Paid ${@fmt.dateTime(s.paidAt)}${s.note != null ? ' · ref ' + s.note : ''}|"></div>
+                <div class="small muted" th:if="${s.status.name() == 'WAIVED'}" th:text="|Waived: ${s.note}|"></div>
+            </div>
+            <div class="price" style="font-size:1.2rem" th:text="${@fmt.money(s.amount)}">N$ 120.00</div>
+        </div>
+        <div class="row" style="margin-top:10px" th:if="${s.status.name() == 'DUE'}">
+            <form th:action="@{/admin/fees/{id}/paid(id=${s.id})}" method="post" class="row">
+                <input name="note" type="text" placeholder="Payment reference (optional)" style="width:auto">
+                <button class="btn green small" type="submit">Mark paid</button>
+            </form>
+            <details><summary class="small">Waive</summary>
+                <form th:action="@{/admin/fees/{id}/waive(id=${s.id})}" method="post" class="row">
+                    <input name="note" type="text" required placeholder="Reason"><button class="btn danger small" type="submit">Waive</button></form>
+            </details>
+            <form th:if="${overdue and !s.seller.feesHold}" th:action="@{/admin/fees/{id}/hold(id=${s.seller.id})}" method="post">
+                <button class="btn danger small" type="submit" data-confirm="Hide this shop and stop new orders until the fees are paid?">Put shop on hold</button>
+            </form>
+            <form th:if="${s.seller.feesHold}" th:action="@{/admin/fees/{id}/release(id=${s.seller.id})}" method="post">
+                <button class="btn secondary small" type="submit">Lift hold</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

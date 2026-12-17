@@ -30,6 +30,8 @@ public class OrderService {
     private static final SecureRandom RANDOM = new SecureRandom();
     /** Customers may pick a pickup time up to this far ahead. */
     private static final Duration MAX_PICKUP_AHEAD = Duration.ofDays(3);
+    /** Collected or delivered orders complete on their own after this, so every sale is counted. */
+    private static final Duration AUTO_COMPLETE_AFTER = Duration.ofHours(48);
 
     private final OrderRepository orders;
     private final FoodItemRepository foods;
@@ -333,6 +335,19 @@ public class OrderService {
         return overdue.size();
     }
 
+    /** Called by the scheduler: food that changed hands 48 hours ago and was never confirmed is completed. */
+    @Transactional
+    public int autoCompleteHandedOver() {
+        List<CustomerOrder> stale = orders.findHandedOverBefore(clock.instant().minus(AUTO_COMPLETE_AFTER));
+        for (CustomerOrder o : stale) {
+            complete(o, "System");
+            notifications.notify(o.getSeller().getOwner(), "Order " + o.getCode() + " was completed automatically 48 hours after handover.",
+                    "/seller/orders/" + o.getCode());
+        }
+        if (!stale.isEmpty()) log.info("Auto-completed {} order(s)", stale.size());
+        return stale.size();
+    }
+
     private void expire(CustomerOrder o) {
         move(o, EXPIRED, "System", "Seller did not respond in time");
         notifications.notify(o.getCustomer(),
@@ -365,6 +380,7 @@ public class OrderService {
         String text = to.getLabel() + (reason != null && !reason.isBlank() ? ": " + reason.trim() : "");
         o.getEvents().add(new OrderEvent(o, from, to, text, actor));
         if (to.isFinal()) o.setClosedAt(clock.instant());
+        if (to == PICKED_UP || to == DELIVERED) o.setHandedOverAt(clock.instant());
 
         if (to.isFailed()) {
             if (from == ORDER_PLACED || from == ACCEPTED || from == PREPARING || from == READY) releasePortions(o);

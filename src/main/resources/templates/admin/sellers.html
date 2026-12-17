@@ -13,6 +13,7 @@
                 <strong th:text="${s.name}"></strong>
                 <span class="badge" th:classappend="${s.status.name() == 'VERIFIED'} ? 'green' : (${s.status.name() == 'PENDING_REVIEW'} ? 'amber' : 'red')" th:text="${s.status.label}"></span>
                 <span class="badge blue" th:if="${s.paused}">Paused</span>
+                <span class="badge red" th:if="${s.feesHold}">On hold: unpaid fees</span>
                 <div class="small muted" th:text="|${s.type.label} · ${s.suburb}, ${s.town} · owner ${s.owner.name} (${s.owner.contact})|"></div>
                 <div class="small muted" th:text="|Joined ${@fmt.dateTime(s.createdAt)} · ${s.completedOrders} completed orders|"></div>
                 <div class="small" th:if="${s.statusNote}" th:text="|Note: ${s.statusNote}|"></div>

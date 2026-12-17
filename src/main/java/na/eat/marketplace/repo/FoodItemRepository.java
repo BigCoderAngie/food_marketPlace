@@ -35,7 +35,7 @@ public interface FoodItemRepository extends JpaRepository<FoodItem, Long> {
             select f from FoodItem f join fetch f.seller s left join fetch f.category c
             where f.deleted = false
               and f.status <> na.eat.marketplace.domain.FoodStatus.UNAVAILABLE
-              and s.status = na.eat.marketplace.domain.SellerStatus.VERIFIED and s.paused = false
+              and s.status = na.eat.marketplace.domain.SellerStatus.VERIFIED and s.paused = false and s.feesHold = false
               and (:q is null or lower(f.name) like :q or lower(f.description) like :q
                    or lower(s.name) like :q or lower(c.name) like :q or lower(f.dietaryTags) like :q)
               and (:category is null or c = :category)
@@ -58,7 +58,7 @@ public interface FoodItemRepository extends JpaRepository<FoodItem, Long> {
             select distinct f.seller from FoodItem f
             where f.deleted = false and f.category in :categories
               and f.seller <> :exclude
-              and f.seller.status = na.eat.marketplace.domain.SellerStatus.VERIFIED and f.seller.paused = false
+              and f.seller.status = na.eat.marketplace.domain.SellerStatus.VERIFIED and f.seller.paused = false and f.seller.feesHold = false
             """)
     List<Seller> sellersWithCategories(@Param("categories") Collection<Category> categories,
                                        @Param("exclude") Seller exclude);

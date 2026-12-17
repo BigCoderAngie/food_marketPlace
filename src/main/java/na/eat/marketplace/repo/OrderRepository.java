@@ -42,4 +42,21 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
 
     @Query("select count(o) from CustomerOrder o where o.seller = :seller and o.status = na.eat.marketplace.domain.OrderStatus.COMPLETED")
     int countCompleted(@Param("seller") Seller seller);
+
+    /** Completed orders closed in [from, to): the basis for commission. */
+    @Query("""
+            select o from CustomerOrder o
+            where o.seller = :seller and o.status = na.eat.marketplace.domain.OrderStatus.COMPLETED
+              and o.closedAt >= :from and o.closedAt < :to
+            order by o.closedAt
+            """)
+    List<CustomerOrder> findCompletedBetween(@Param("seller") Seller seller, @Param("from") Instant from, @Param("to") Instant to);
+
+    /** Collected or delivered orders nobody completed. Older rows without a handover time fall back to placedAt. */
+    @Query("""
+            select o from CustomerOrder o
+            where o.status in (na.eat.marketplace.domain.OrderStatus.PICKED_UP, na.eat.marketplace.domain.OrderStatus.DELIVERED)
+              and coalesce(o.handedOverAt, o.placedAt) < :before
+            """)
+    List<CustomerOrder> findHandedOverBefore(@Param("before") Instant before);
 }
