@@ -53,6 +53,12 @@ public class GlobalModelAdvice {
         return "redirect:" + safeReferer(request);
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public String tooLarge(HttpServletRequest request, RedirectAttributes flash) {
+        flash.addFlashAttribute("error", "That file is too large. Each file must be under 5 MB.");
+        return "redirect:" + safeReferer(request);
+    }
+
     static String safeReferer(HttpServletRequest request) {
         String referer = request.getHeader("Referer");
         if (referer == null) return "/";

@@ -118,15 +118,18 @@
         <a th:href="@{/seller/reviews}" th:classappend="${currentPath == '/seller/reviews'} ? 'active'">Reviews</a>
         <a th:href="@{/seller/reports}" th:classappend="${currentPath == '/seller/reports'} ? 'active'">Reports</a>
         <a th:href="@{/seller/fees}" th:classappend="${currentPath == '/seller/fees'} ? 'active'">Fees</a>
+        <a th:href="@{/seller/verification}" th:classappend="${currentPath == '/seller/verification'} ? 'active'">Verification</a>
     </div>
 </nav>
 
 <th:block th:fragment="sellerBanner(seller)">
     <div class="flash warn" th:if="${seller.status.name() == 'PENDING_REVIEW'}">
         <strong>Your shop is waiting for verification.</strong> Add your menu now. Customers will see it as soon as an admin verifies you.
+        <a th:href="@{/seller/verification}">Check your documents</a>
     </div>
     <div class="flash error" th:if="${seller.status.name() == 'REJECTED'}">
         <strong>Your application was not approved.</strong> <span th:text="${seller.statusNote}"></span>
+        <a th:href="@{/seller/verification}">Fix it and ask for a new review</a>
     </div>
     <div class="flash error" th:if="${seller.feesHold}">
         <strong>Your shop is on hold because your Eat.na fees are overdue.</strong> Customers can't see or order from you until they're paid.

@@ -92,9 +92,11 @@ The tests cover the order state machine, the full order loop through to the revi
 - Profile, pickup directions, payment instructions, delivery suburbs and fees, the accept time limit, and pausing the storefront.
 - Reviews and reports: orders, sales, most ordered, and rejected/expired/cancelled counts.
 - A Fees page: this month's commission so far, monthly statements with the orders behind each one, and how to pay.
+- Verification at sign-up: an ID or passport and 1–3 kitchen or stall photos are required, and a health certificate is optional. The Verification page shows the review status, lets sellers fix documents after a rejection and ask again, and lets them add a health certificate later.
 
 **Admins**
-- A dashboard, seller verification (verify, reject, suspend, reinstate), orders, resolving delivery problems, review moderation, categories, users, the audit log and the notification log.
+- A dashboard, and seller verification. Each seller has a review page with their documents and a checklist: ID matches the name, phone confirmed by a call, kitchen looks clean. A shop can't be verified until its documents are in and every check is ticked. Admins also reject with a reason, suspend, reinstate, and confirm health certificates. Verification documents are stored outside `/uploads` (`eatna.private-dir`) and only admins and the seller who uploaded them can open them.
+- Orders, resolving delivery problems, review moderation, categories, users, the audit log and the notification log.
 - Fees: every seller's statements, totals outstanding, overdue and collected, marking statements paid or waived, and putting a shop on hold for overdue fees.
 
 ## How Eat.na earns: monthly commission

@@ -6,6 +6,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -82,6 +83,22 @@ public class Seller {
 
     private Instant verifiedAt;
 
+    /** Who verified the seller, and what they checked (the review checklist). */
+    @Column(length = 120)
+    private String verifiedBy;
+
+    @Column(columnDefinition = "boolean default false not null")
+    private boolean idChecked = false;
+
+    @Column(columnDefinition = "boolean default false not null")
+    private boolean phoneChecked = false;
+
+    @Column(columnDefinition = "boolean default false not null")
+    private boolean kitchenChecked = false;
+
+    /** Set when an admin has seen a valid health certificate. Optional: many home cooks don't have one yet. */
+    private LocalDate healthCertificateExpires;
+
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -99,6 +116,11 @@ public class Seller {
 
     public boolean isPublic() {
         return status == SellerStatus.VERIFIED && !paused && !feesHold;
+    }
+
+    /** A checked health certificate that hasn't expired, shown to customers as a badge. */
+    public boolean hasHealthCertificateOn(LocalDate day) {
+        return healthCertificateExpires != null && !healthCertificateExpires.isBefore(day);
     }
 
     public boolean isOpenForOrders() {

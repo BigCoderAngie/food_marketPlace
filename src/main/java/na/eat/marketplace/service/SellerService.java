@@ -102,6 +102,10 @@ public class SellerService {
 
     // --- Admin verification (FR-AC-04, FR-AD-02) ---
 
+    /**
+     * Makes the shop live. Admins go through VerificationService.verify, which first requires the
+     * documents and the checklist; this direct path is only for demo data and tests.
+     */
     @Transactional
     public void verify(Long sellerId, String actor) {
         Seller s = get(sellerId);

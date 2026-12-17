@@ -6,8 +6,8 @@
 <main class="wrap" style="max-width:560px">
     <h1>Sell your food on Eat.na</h1>
     <p class="muted">Free to join. Set up your menu straight away; your shop goes live after we verify you.</p>
-    <div class="flash error" th:if="${error}" th:text="${error}"></div>
-    <form class="card" th:action="@{/register/seller}" method="post">
+    <div class="flash error" th:if="${error}"><span th:text="${error}"></span> Please choose your files again.</div>
+    <form class="card" th:action="@{/register/seller}" method="post" enctype="multipart/form-data">
         <h3>Your business</h3>
         <label for="businessName">Business or kitchen name</label>
         <input id="businessName" name="businessName" type="text" th:value="${businessName}" required placeholder="e.g. Meme Selma's Kitchen">
@@ -30,6 +30,20 @@
         <input id="email" name="email" type="email" th:value="${email}">
         <label for="password">Password</label>
         <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+
+        <h3 style="margin-top:20px">Verification</h3>
+        <p class="small muted" style="margin-top:0">We check every seller before their shop goes live, so customers can trust the food.
+            Only Eat.na admins see these files. They are never shown on your shop.</p>
+        <label for="idDocument">Photo or scan of your ID or passport</label>
+        <input id="idDocument" name="idDocument" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+        <div class="hint">The name must match the name you entered above. JPG, PNG or PDF, under 5 MB.</div>
+        <label for="kitchenPhotos">1 to 3 photos of where you cook or sell</label>
+        <input id="kitchenPhotos" name="kitchenPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+        <div class="hint">Your kitchen, stall or truck, where we can see it's clean.</div>
+        <label for="healthCertificate">Health certificate (optional)</label>
+        <input id="healthCertificate" name="healthCertificate" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+        <div class="hint">If you have one from your town council. Once we've checked it, customers see a
+            "Health certificate" badge on your shop. You can also add it later.</div>
         <button class="btn block" type="submit" style="margin-top:16px">Create my shop</button>
     </form>
 </main>

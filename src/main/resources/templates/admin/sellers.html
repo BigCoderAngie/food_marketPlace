@@ -21,18 +21,8 @@
             <a class="small" th:if="${s.status.name() == 'VERIFIED'}" th:href="@{/s/{slug}(slug=${s.slug})}">Public page</a>
         </div>
         <div class="row" style="margin-top:10px">
-            <form th:if="${s.status.name() == 'PENDING_REVIEW' or s.status.name() == 'REJECTED'}" th:action="@{/admin/sellers/{id}/verify(id=${s.id})}" method="post">
-                <button class="btn green small" type="submit">Verify</button></form>
-            <form th:if="${s.status.name() == 'SUSPENDED'}" th:action="@{/admin/sellers/{id}/reinstate(id=${s.id})}" method="post">
-                <button class="btn small" type="submit">Reinstate</button></form>
-            <details th:if="${s.status.name() == 'PENDING_REVIEW'}"><summary class="small">Reject</summary>
-                <form th:action="@{/admin/sellers/{id}/reject(id=${s.id})}" method="post" class="row">
-                    <input name="reason" type="text" required placeholder="Reason sent to the seller"><button class="btn danger small" type="submit">Reject</button></form>
-            </details>
-            <details th:if="${s.status.name() == 'VERIFIED'}"><summary class="small">Suspend</summary>
-                <form th:action="@{/admin/sellers/{id}/suspend(id=${s.id})}" method="post" class="row">
-                    <input name="reason" type="text" required placeholder="Reason"><button class="btn danger small" type="submit">Suspend</button></form>
-            </details>
+            <a class="btn small" th:classappend="${s.status.name() == 'PENDING_REVIEW'} ? 'green' : 'secondary'" th:href="@{/admin/sellers/{id}(id=${s.id})}"
+               th:text="${s.status.name() == 'PENDING_REVIEW'} ? 'Review documents and verify' : 'Open'">Open</a>
         </div>
     </div>
 </main>

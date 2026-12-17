@@ -9,6 +9,9 @@ import na.eat.marketplace.repo.OrderRepository;
 import na.eat.marketplace.repo.UserRepository;
 import na.eat.marketplace.service.*;
 import na.eat.marketplace.web.CurrentUser;
+import na.eat.marketplace.web.PrivateFiles;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -36,12 +39,14 @@ public class AdminController {
     private final AuditLogRepository auditLogs;
     private final NotificationRepository notificationRepo;
     private final CommissionService commission;
+    private final VerificationService verification;
     private final CurrentUser currentUser;
 
     public AdminController(SellerService sellers, OrderService orders, ReviewService reviews, MenuService menus,
                            ReportService reports, OrderRepository orderRepo, UserRepository users,
                            AuditLogRepository auditLogs, NotificationRepository notificationRepo,
-                           CommissionService commission, CurrentUser currentUser) {
+                           CommissionService commission, VerificationService verification, CurrentUser currentUser) {
+        this.verification = verification;
         this.sellers = sellers;
         this.orders = orders;
         this.reviews = reviews;
@@ -72,19 +77,59 @@ public class AdminController {
         return "admin/sellers";
     }
 
+    /** The review screen: the seller's details, their documents and the verification checklist. */
+    @GetMapping("/sellers/{id}")
+    @Transactional(readOnly = true)
+    public String reviewSeller(@PathVariable Long id, Model model) {
+        var s = sellers.get(id);
+        model.addAttribute("s", s);
+        model.addAttribute("documents", verification.documents(s));
+        model.addAttribute("today", verification.today());
+        return "admin/seller-review";
+    }
+
+    @GetMapping("/sellers/{id}/documents/{docId}")
+    @Transactional(readOnly = true)
+    public ResponseEntity<Resource> sellerDocument(@PathVariable Long id, @PathVariable Long docId) {
+        return PrivateFiles.send(verification.openForAdmin(id, docId));
+    }
+
+    @PostMapping("/sellers/{id}/verify")
+    public String verifySeller(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean idMatches,
+                               @RequestParam(defaultValue = "false") boolean phoneConfirmed,
+                               @RequestParam(defaultValue = "false") boolean kitchenOk,
+                               @RequestParam(required = false) LocalDate certificateExpires, RedirectAttributes flash) {
+        verification.verify(id, new VerificationService.Checklist(idMatches, phoneConfirmed, kitchenOk, certificateExpires),
+                currentUser.label());
+        flash.addFlashAttribute("ok", "Seller verified. Their shop is now live.");
+        return "redirect:/admin/sellers/" + id;
+    }
+
+    @PostMapping("/sellers/{id}/certificate")
+    public String sellerCertificate(@PathVariable Long id, @RequestParam(required = false) LocalDate expires,
+                                    @RequestParam(defaultValue = "false") boolean clear, RedirectAttributes flash) {
+        if (clear) {
+            verification.clearCertificate(id, currentUser.label());
+            flash.addFlashAttribute("ok", "Health certificate badge removed.");
+        } else {
+            verification.confirmCertificate(id, expires, currentUser.label());
+            flash.addFlashAttribute("ok", "Health certificate checked. Customers now see the badge.");
+        }
+        return "redirect:/admin/sellers/" + id;
+    }
+
     @PostMapping("/sellers/{id}/{action}")
     public String sellerAction(@PathVariable Long id, @PathVariable String action,
                                @RequestParam(required = false) String reason, RedirectAttributes flash) {
         String actor = currentUser.label();
         switch (action) {
-            case "verify" -> sellers.verify(id, actor);
             case "reject" -> sellers.reject(id, reason, actor);
             case "suspend" -> sellers.suspend(id, reason, actor);
             case "reinstate" -> sellers.reinstate(id, actor);
             default -> throw new BusinessException("Unknown action.");
         }
         flash.addFlashAttribute("ok", "Seller updated.");
-        return "redirect:/admin/sellers";
+        return "redirect:/admin/sellers/" + id;
     }
 
     @GetMapping("/fees")

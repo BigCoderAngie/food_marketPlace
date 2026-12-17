@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(|Review ${s.name}|)}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<main class="wrap">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+    <p class="small"><a th:href="@{/admin/sellers}">← All sellers</a></p>
+    <h1 style="margin-bottom:4px" th:text="${s.name}">Seller</h1>
+    <div class="row small">
+        <span class="badge" th:classappend="${s.status.name() == 'VERIFIED'} ? 'green' : (${s.status.name() == 'PENDING_REVIEW'} ? 'amber' : 'red')" th:text="${s.status.label}"></span>
+        <span class="badge green" th:if="${s.hasHealthCertificateOn(today)}" th:text="|Health certificate until ${s.healthCertificateExpires}|"></span>
+        <span class="badge red" th:if="${s.feesHold}">On hold: unpaid fees</span>
+        <a th:if="${s.status.name() == 'VERIFIED'}" th:href="@{/s/{slug}(slug=${s.slug})}">Public page</a>
+    </div>
+
+    <div class="cols" style="margin-top:16px">
+        <div>
+            <div class="card">
+                <h3 style="margin-top:0">Applicant</h3>
+                <p style="margin:0"><strong th:text="${s.owner.name}"></strong></p>
+                <p class="small muted" style="margin:4px 0" th:text="|Phone ${s.owner.phone ?: '-'} · email ${s.owner.email ?: '-'}|"></p>
+                <p class="small" style="margin:4px 0" th:text="|${s.type.label} · ${s.suburb}, ${s.town} · applied ${@fmt.dateTime(s.createdAt)}|"></p>
+                <p class="small" th:if="${s.description}" th:text="${s.description}"></p>
+                <p class="small" th:if="${s.statusNote}"><strong>Note:</strong> <span th:text="${s.statusNote}"></span></p>
+                <p class="small muted" th:if="${s.verifiedBy}"
+                   th:text="|Verified by ${s.verifiedBy} on ${@fmt.dateTime(s.verifiedAt)}: ID matched, phone confirmed, kitchen checked.|"></p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0">Documents</h3>
+                <p class="muted" th:if="${#lists.isEmpty(documents)}">Nothing uploaded.
+                    <span th:if="${s.status.name() == 'VERIFIED'}">(Sellers verified before document checks were added have none.)</span></p>
+                <div th:each="d : ${documents}" style="margin-bottom:16px">
+                    <div class="row" style="justify-content:space-between">
+                        <strong th:text="${d.kind.label}"></strong>
+                        <a class="small" th:href="@{/admin/sellers/{id}/documents/{doc}(id=${s.id},doc=${d.id})}" target="_blank" rel="noopener">Open full size</a>
+                    </div>
+                    <div class="small muted" th:text="|${d.originalName ?: 'file'} · uploaded ${@fmt.dateTime(d.uploadedAt)}|"></div>
+                    <img th:if="${d.image}" th:src="@{/admin/sellers/{id}/documents/{doc}(id=${s.id},doc=${d.id})}" th:alt="${d.kind.label}"
+                         style="margin-top:6px;max-width:100%;max-height:360px;border-radius:8px;border:1px solid var(--line)">
+                    <p class="small" th:unless="${d.image}">PDF: use "Open full size" to read it.</p>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card" th:if="${s.status.name() == 'PENDING_REVIEW' or s.status.name() == 'REJECTED'}">
+                <h3 style="margin-top:0">Verify</h3>
+                <p class="small muted">Tick each check only if you've actually done it. If something doesn't check out, reject with a reason instead.</p>
+                <form th:action="@{/admin/sellers/{id}/verify(id=${s.id})}" method="post">
+                    <label class="inline"><input type="checkbox" name="idMatches" value="true" required>
+                        The ID is clear, current, and the name matches <strong th:text="${s.owner.name}"></strong></label>
+                    <label class="inline"><input type="checkbox" name="phoneConfirmed" value="true" required>
+                        I called <span th:text="${s.owner.phone ?: 'the seller'}"></span> and the applicant answered</label>
+                    <label class="inline"><input type="checkbox" name="kitchenOk" value="true" required>
+                        The kitchen or stall photos look clean and real</label>
+                    <th:block th:if="${#lists.contains(documents.![kind.name()], 'HEALTH_CERTIFICATE')}">
+                        <label for="certificateExpires">Health certificate valid until (optional, leave empty if it isn't valid)</label>
+                        <input id="certificateExpires" name="certificateExpires" type="date" th:min="${today}">
+                    </th:block>
+                    <button class="btn green" type="submit" style="margin-top:12px">Verify and open the shop</button>
+                </form>
+            </div>
+
+            <div class="card" th:if="${s.status.name() == 'PENDING_REVIEW'}">
+                <h3 style="margin-top:0">Reject</h3>
+                <form th:action="@{/admin/sellers/{id}/reject(id=${s.id})}" method="post">
+                    <label for="reason">Reason, sent to the seller</label>
+                    <input id="reason" name="reason" type="text" required placeholder="e.g. The ID photo is too blurry to read. Please upload a clearer one.">
+                    <button class="btn danger" type="submit" style="margin-top:8px">Reject</button>
+                </form>
+                <p class="small muted">The seller can upload new documents and ask for another review.</p>
+            </div>
+
+            <div class="card" th:if="${s.status.name() == 'VERIFIED' and #lists.contains(documents.![kind.name()], 'HEALTH_CERTIFICATE')}">
+                <h3 style="margin-top:0">Health certificate</h3>
+                <form th:action="@{/admin/sellers/{id}/certificate(id=${s.id})}" method="post">
+                    <label for="expires">Valid until</label>
+                    <input id="expires" name="expires" type="date" th:min="${today}" th:value="${s.healthCertificateExpires}" required>
+                    <button class="btn" type="submit" style="margin-top:8px">Confirm certificate</button>
+                </form>
+                <form th:if="${s.healthCertificateExpires != null}" th:action="@{/admin/sellers/{id}/certificate(id=${s.id})}" method="post" style="margin-top:8px">
+                    <input type="hidden" name="clear" value="true">
+                    <button class="btn small danger" type="submit">Remove the badge</button>
+                </form>
+            </div>
+
+            <div class="card" th:if="${s.status.name() == 'VERIFIED'}">
+                <h3 style="margin-top:0">Suspend</h3>
+                <form th:action="@{/admin/sellers/{id}/suspend(id=${s.id})}" method="post">
+                    <input name="reason" type="text" required placeholder="Reason">
+                    <button class="btn danger" type="submit" style="margin-top:8px">Suspend</button>
+                </form>
+            </div>
+
+            <div class="card" th:if="${s.status.name() == 'SUSPENDED'}">
+                <form th:action="@{/admin/sellers/{id}/reinstate(id=${s.id})}" method="post">
+                    <button class="btn" type="submit">Reinstate</button></form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

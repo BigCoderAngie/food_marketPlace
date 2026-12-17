@@ -20,7 +20,7 @@
         <strong th:text="${s.name}"></strong> <span class="badge amber">Waiting</span>
         <div class="small muted" th:text="|${s.type.label} · ${s.suburb}, ${s.town} · ${s.owner.name} · ${s.owner.contact} · applied ${@fmt.ago(s.createdAt)}|"></div>
         <p class="small" th:text="${s.description}"></p>
-        <a class="btn small" th:href="@{/admin/sellers}">Review in Sellers</a>
+        <a class="btn small green" th:href="@{/admin/sellers/{id}(id=${s.id})}">Review documents and verify</a>
     </div>
 
     <h2>Delivery problems</h2>

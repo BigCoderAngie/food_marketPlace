@@ -8,6 +8,8 @@ import na.eat.marketplace.domain.SellerType;
 import na.eat.marketplace.domain.User;
 import na.eat.marketplace.service.AccountService;
 import na.eat.marketplace.service.BusinessException;
+import na.eat.marketplace.service.VerificationService;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,10 +27,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AuthController {
 
     private final AccountService accounts;
+    private final VerificationService verification;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
-    public AuthController(AccountService accounts) {
+    public AuthController(AccountService accounts, VerificationService verification) {
         this.accounts = accounts;
+        this.verification = verification;
     }
 
     @GetMapping("/login")
@@ -74,10 +78,20 @@ public class AuthController {
                                  @RequestParam(required = false) String phone, @RequestParam String password,
                                  @RequestParam String businessName, @RequestParam(required = false) SellerType type,
                                  @RequestParam String suburb, @RequestParam(required = false) String description,
+                                 @RequestParam(required = false) MultipartFile idDocument,
+                                 @RequestParam(required = false) MultipartFile[] kitchenPhotos,
+                                 @RequestParam(required = false) MultipartFile healthCertificate,
                                  HttpServletRequest request, HttpServletResponse response, Model model) {
         try {
+            // Check the files first, so a bad file never leaves a half-made account behind.
+            verification.checkSignUpFiles(idDocument, kitchenPhotos, healthCertificate);
             Seller seller = accounts.registerSeller(name, email, phone, password, businessName, type, suburb, description);
             signIn(seller.getOwner(), request, response);
+            try {
+                verification.storeSignUpFiles(seller, idDocument, kitchenPhotos, healthCertificate, seller.getOwner().getContact());
+            } catch (BusinessException e) {
+                return "redirect:/seller/verification?missing";
+            }
             return "redirect:/seller?welcome";
         } catch (BusinessException e) {
             model.addAttribute("error", e.getMessage());

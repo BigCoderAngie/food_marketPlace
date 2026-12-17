@@ -12,7 +12,9 @@
                 <h1 style="margin:0" th:text="${seller.name}">Seller</h1>
                 <div class="muted" th:text="|${seller.type.label} · ${seller.suburb}, ${seller.town}|">Home cook · Katutura</div>
                 <div class="row small" style="margin-top:4px">
-                    <span class="badge green">Verified seller</span>
+                    <span class="badge green" title="Eat.na checked this seller's ID, phone number and kitchen before their shop went live">✓ Verified seller</span>
+                    <span class="badge green" th:if="${seller.hasHealthCertificateOn(@verificationService.today())}"
+                          th:title="|Eat.na has seen this seller's health certificate, valid until ${seller.healthCertificateExpires}|">Health certificate</span>
                     <span class="badge blue" th:if="${seller.offersPickup}">Pickup</span>
                     <span class="badge blue" th:if="${seller.offersDelivery}">Delivery</span>
                     <span th:if="${seller.ratingAverage != null}"><span class="stars" th:text="${@fmt.stars(seller.ratingAverage)}">★★★★★</span> <span th:text="|${@fmt.rating(seller.ratingAverage)} (${seller.ratingCount} reviews)|"></span></span>
