@@ -17,7 +17,7 @@ A web marketplace where Windhoek home cooks, food stalls, bakeries and restauran
 
 **To do before going live**
 - [x] Real bank/eWallet details are set on this PC in the environment variable `EATNA_COMMISSION_PAYMENTINSTRUCTIONS`, so they stay out of git. **Set the same variable on the live server.**
-- [x] Sharper hero photo: `static/img/hero-vendor.jpg` is now 1920px wide, from [Sweet Life on Unsplash](https://unsplash.com/photos/a-woman-preparing-food-in-a-kitchen-ChnlTSkmw9Y), free under the Unsplash License. It replaces a 612px stock preview that wasn't licensed. On wide screens the photo fills the right part of the hero.
+- [x] Hero photo: `static/img/hero-vendor.jpg` is a 1536×1024 AI-generated image of a home baker, made for Eat.na. It's an illustration, not one of the sellers, so don't present her as one. Swap in a real photo of an Eat.na seller, taken with their written permission, when you have one.
 - [x] Stock photos: keeping the category photos for dishes without their own photo (`config/Photos.java`).
 - [ ] Commit the work. Suggested split: one commit for the redesign, one for commission.
 
