@@ -27,7 +27,7 @@ MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
 EATNA_ADMIN_EMAIL=<your email>
 EATNA_ADMIN_PASSWORD=<a strong password, at least 10 characters>
 EATNA_COMMISSION_PAYMENTINSTRUCTIONS=<your bank and eWallet details, as on your PC>
-EATNA_BASE_URL=https://<your domain>
+EATNA_BASE_URL=https://<your Railway address from step 4, or your domain later>
 EATNA_SUPPORTCONTACT=<how people reach you, e.g. WhatsApp 081 000 0000>
 ```
 
@@ -45,7 +45,9 @@ Right-click the app service and choose **Attach volume**. Set the mount path to 
 2. Open that address, log in with `EATNA_ADMIN_EMAIL` and `EATNA_ADMIN_PASSWORD`, and check the admin pages.
 3. The admin account is created only once. After you've logged in, you can delete `EATNA_ADMIN_PASSWORD` from Variables.
 
-## 5. Connect your domain
+## 5. Connect your domain (optional, later)
+
+The Railway address works fine for testing. Once you have the address from step 4, set `EATNA_BASE_URL` to it. If you buy a domain later:
 
 1. Open the app service, then **Settings**, then **Networking**, choose **Custom Domain**, and type your domain (for example `www.yourdomain.na`).
 2. Railway shows the DNS record to add: a **CNAME**, and sometimes a TXT record for verification. Add them wherever you manage the domain's DNS.
