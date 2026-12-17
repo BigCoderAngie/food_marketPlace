@@ -22,9 +22,8 @@
     <div class="cols">
         <div>
             <div class="card" style="padding:0;overflow:hidden">
-                <div class="thumb" style="aspect-ratio:16/9;font-size:4rem">
-                    <img th:if="${food.photoPath}" th:src="${food.photoPath}" th:alt="${food.name}">
-                    <span th:unless="${food.photoPath}" th:text="${food.category != null and food.category.icon != null ? food.category.icon : '🍽️'}">🍲</span>
+                <div class="thumb" style="aspect-ratio:16/9">
+                    <img th:with="src=${@photos.food(food)}" th:src="${src}" th:alt="${food.name}">
                 </div>
                 <div style="padding:16px">
                     <h1 th:text="${food.name}">Oshifima</h1>

@@ -91,20 +91,28 @@ public class DemoDataSeeder implements ApplicationRunner {
         zone(meme, "Katutura", "15");
         zone(meme, "Wanaheda", "20");
         zone(meme, "Okuryangava", "25");
-        food(meme, "Traditional", "Oshifima with beef stew", "Stiff mahangu porridge with slow-cooked beef stew and a side of ekaka.", "55", 15, 30, "", "halal");
-        food(meme, "Traditional", "Mahangu porridge with omaere", "Soft mahangu porridge with omaere (sour milk).", "35", 10, 20, "Milk", "vegetarian");
-        food(meme, "Traditional", "Ekaka (wild spinach) side", "Dried wild spinach cooked with tomato and onion.", "20", 5, null, "", "vegetarian,vegan");
-        food(meme, "Kapana & braai", "Chicken feet & pap", "Spicy braised chicken feet with pap.", "40", 15, 15, "", "spicy");
+        food(meme, "Traditional", "Oshifima with beef stew", "Stiff mahangu porridge with slow-cooked beef stew and a side of ekaka.", "55", 15, 30, "", "halal",
+                "1585937421612-70a008356fbe");
+        food(meme, "Traditional", "Mahangu porridge with omaere", "Soft mahangu porridge with omaere (sour milk).", "35", 10, 20, "Milk", "vegetarian",
+                "1589301760014-d929f3979dbc");
+        food(meme, "Traditional", "Ekaka (wild spinach) side", "Dried wild spinach cooked with tomato and onion.", "20", 5, null, "", "vegetarian,vegan",
+                "1546069901-ba9599a7e63c");
+        food(meme, "Kapana & braai", "Chicken feet & pap", "Spicy braised chicken feet with pap.", "40", 15, 15, "", "spicy",
+                "1559847844-5315695dadae");
 
         Seller kapana = seller("Tuhafeni Nghipondoka", "kapana@eat.na", "081 333 4455", "Kapana Corner Grill",
                 SellerType.FOOD_TRUCK, "Katutura",
                 "Flame-grilled kapana at Single Quarters, with fresh salsa and chilli salt.",
                 "Stall 14, Single Quarters market. Look for the red umbrella.", "Daily 11:00–22:00",
                 null, true, false);
-        food(kapana, "Kapana & braai", "Kapana (N$ 40 portion)", "Grilled beef strips with salsa and chilli salt.", "40", 10, 60, "", "spicy");
-        food(kapana, "Kapana & braai", "Boerewors roll", "Grilled boerewors in a fresh roll with tomato relish.", "35", 10, null, "Gluten", "");
-        food(kapana, "Vetkoek & fat cakes", "Fat cakes (6)", "Six golden fat cakes, still warm.", "20", 5, 40, "Gluten", "vegetarian");
-        food(kapana, "Drinks", "Oshikundu (500 ml)", "Traditional fermented mahangu drink.", "15", 0, 25, "", "vegan");
+        food(kapana, "Kapana & braai", "Kapana (N$ 40 portion)", "Grilled beef strips with salsa and chilli salt.", "40", 10, 60, "", "spicy",
+                "1599487488170-d11ec9c172f0");
+        food(kapana, "Kapana & braai", "Boerewors roll", "Grilled boerewors in a fresh roll with tomato relish.", "35", 10, null, "Gluten", "",
+                "1541214113241-21578d2d9b62");
+        food(kapana, "Vetkoek & fat cakes", "Fat cakes (6)", "Six golden fat cakes, still warm.", "20", 5, 40, "Gluten", "vegetarian",
+                "1509365465985-25d11c17e812");
+        food(kapana, "Drinks", "Oshikundu (500 ml)", "Traditional fermented mahangu drink.", "15", 0, 25, "", "vegan",
+                "1553530666-ba11a7da3888");
 
         Seller bakery = seller("Anna Becker", "bakery@eat.na", "081 444 5566", "Klein Windhoek Bakery",
                 SellerType.BAKERY, "Klein Windhoek",
@@ -114,10 +122,14 @@ public class DemoDataSeeder implements ApplicationRunner {
         zone(bakery, "Klein Windhoek", "20");
         zone(bakery, "Eros", "25");
         zone(bakery, "Windhoek CBD", "30");
-        food(bakery, "Bakery & sweets", "Apple strudel slice", "Classic strudel with cream.", "38", 5, 24, "Gluten, dairy", "vegetarian");
-        food(bakery, "Bakery & sweets", "Brötchen (6)", "Six crusty rolls, baked this morning.", "30", 0, 50, "Gluten", "vegan");
-        food(bakery, "Vetkoek & fat cakes", "Vetkoek with curried mince", "Large vetkoek filled with mild curried mince.", "45", 10, 30, "Gluten", "");
-        food(bakery, "Lunch meals", "Chicken & mushroom pie", "Flaky pastry pie, made in-house.", "42", 10, 20, "Gluten, dairy", "");
+        food(bakery, "Bakery & sweets", "Apple strudel slice", "Classic strudel with cream.", "38", 5, 24, "Gluten, dairy", "vegetarian",
+                "1568571780765-9276ac8b75a2");
+        food(bakery, "Bakery & sweets", "Brötchen (6)", "Six crusty rolls, baked this morning.", "30", 0, 50, "Gluten", "vegan",
+                "1509440159596-0249088772ff");
+        food(bakery, "Vetkoek & fat cakes", "Vetkoek with curried mince", "Large vetkoek filled with mild curried mince.", "45", 10, 30, "Gluten", "",
+                "1606755962773-d324e0a13086");
+        food(bakery, "Lunch meals", "Chicken & mushroom pie", "Flaky pastry pie, made in-house.", "42", 10, 20, "Gluten, dairy", "",
+                "1621743478914-cc8a86d7e7b5");
 
         Seller lunch = seller("Johannes Gariseb", "lunch@eat.na", "081 555 6677", "CBD Lunch Box",
                 SellerType.RESTAURANT, "Windhoek CBD",
@@ -127,17 +139,22 @@ public class DemoDataSeeder implements ApplicationRunner {
         zone(lunch, "Windhoek CBD", "15");
         zone(lunch, "Windhoek West", "20");
         zone(lunch, "Klein Windhoek", "25");
-        food(lunch, "Lunch meals", "Grilled chicken, rice & salad", "Quarter chicken, savoury rice and garden salad.", "75", 20, 40, "", "halal");
-        food(lunch, "Fish & seafood", "Hake & chips", "Walvis Bay hake fried in a light batter with chips.", "85", 20, 25, "Fish, gluten", "");
-        food(lunch, "Vegetarian", "Veggie wrap", "Grilled veg, hummus and feta in a wrap.", "60", 10, 20, "Dairy, gluten, sesame", "vegetarian");
-        food(lunch, "Drinks", "Fresh orange juice", "Freshly squeezed, 350 ml.", "25", 5, null, "", "vegan");
+        food(lunch, "Lunch meals", "Grilled chicken, rice & salad", "Quarter chicken, savoury rice and garden salad.", "75", 20, 40, "", "halal",
+                "1598515214211-89d3c73ae83b");
+        food(lunch, "Fish & seafood", "Hake & chips", "Walvis Bay hake fried in a light batter with chips.", "85", 20, 25, "Fish, gluten", "",
+                "1579208030886-b937da0925dc");
+        food(lunch, "Vegetarian", "Veggie wrap", "Grilled veg, hummus and feta in a wrap.", "60", 10, 20, "Dairy, gluten, sesame", "vegetarian",
+                "1626700051175-6818013e1d4f");
+        food(lunch, "Drinks", "Fresh orange juice", "Freshly squeezed, 350 ml.", "25", 5, null, "", "vegan",
+                "1600271886742-f049cd451bba");
 
         // A seller waiting for admin verification, to show that flow.
         Seller fish = seller("Maria Nangolo", "fish@eat.na", "081 666 7788", "Swakop Fish Shack",
                 SellerType.RESTAURANT, "Vineta",
                 "Fresh fish and chips by the beach in Swakopmund.", null, "Daily 11:00–20:00", null, true, false);
         fish.setTown("Swakopmund");
-        food(fish, "Fish & seafood", "Kingklip & chips", "Line-caught kingklip, grilled or fried.", "120", 20, 20, "Fish", "");
+        food(fish, "Fish & seafood", "Kingklip & chips", "Line-caught kingklip, grilled or fried.", "120", 20, 20, "Fish", "",
+                "1611171711912-e3f6b536f532");
 
         for (Seller s : new Seller[]{meme, kapana, bakery, lunch}) sellers.verify(s.getId(), "seed");
 
@@ -185,7 +202,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     private void food(Seller s, String category, String name, String description, String price, int prep,
-                      Integer portions, String allergens, String tags) {
+                      Integer portions, String allergens, String tags, String photo) {
         FoodItem f = new FoodItem();
         f.setSeller(s);
         f.setCategory(cats.get(category));
@@ -197,6 +214,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         f.setPortionsDate(LocalDate.now(clock));
         f.setAllergens(allergens == null || allergens.isBlank() ? null : allergens);
         f.setDietaryTags(tags == null || tags.isBlank() ? null : tags);
+        f.setPhotoPath(Photos.unsplash(photo));
         foods.save(f);
     }
 }

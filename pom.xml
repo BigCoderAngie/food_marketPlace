@@ -14,7 +14,7 @@
     <name>marketplace</name>
     <description>Namibian food marketplace (Eat.na)</description>
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
     </properties>
     <dependencies>
         <dependency>

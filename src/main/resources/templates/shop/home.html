@@ -3,13 +3,16 @@
 <head th:replace="~{fragments/layout :: head('Food from Windhoek kitchens')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="wrap">
+<div class="wrap flash-top">
     <th:block th:replace="~{fragments/layout :: flash}"></th:block>
     <div class="flash ok" th:if="${param.welcome}">Welcome to Eat.na! Your account is ready.</div>
     <div class="flash info" th:if="${param.loggedOut}">You're logged out.</div>
+</div>
 
-    <section class="hero">
-        <h1>Order from Windhoek's home cooks, stalls and kitchens</h1>
+<section class="hero">
+    <div class="hero-text">
+        <span class="eyebrow">Local food · Windhoek</span>
+        <h1>Order from Windhoek's <em>home cooks</em>, stalls and kitchens</h1>
         <p>Oshifima, kapana, vetkoek, fresh bread and office lunches. Pick it up on your way or get it delivered to your suburb.</p>
         <form class="searchbar" th:action="@{/search}" method="get">
             <input type="search" name="q" placeholder="What do you feel like eating?" aria-label="Search food">
@@ -17,14 +20,28 @@
                 <option value="">Any suburb</option>
                 <option th:each="s : ${suburbs}" th:value="${s}" th:text="${s}">Katutura</option>
             </select>
-            <button class="btn" type="submit">Search</button>
+            <button class="btn green" type="submit">Search</button>
         </form>
-    </section>
-
-    <div class="chips" aria-label="Categories">
-        <a class="chip" th:each="c : ${categories}" th:href="@{/search(category=${c.slug})}"
-           th:text="|${c.icon != null ? c.icon : ''} ${c.name}|">🍲 Traditional</a>
+        <ul class="hero-points">
+            <li>Verified local sellers</li>
+            <li>Pickup or delivery</li>
+            <li>Pay the seller directly</li>
+        </ul>
     </div>
+    <div class="hero-photo">
+        <img th:src="@{/img/hero-vendor.jpg}" alt="A home cook stirring a pan of fresh vegetables in her kitchen" width="1920" height="2240">
+    </div>
+</section>
+
+<div class="band">
+<main class="wrap">
+    <h2>Browse by category</h2>
+    <nav class="cats" aria-label="Categories">
+        <a class="cat" th:each="c : ${categories}" th:href="@{/search(category=${c.slug})}">
+            <img th:with="src=${@photos.category(c)}" th:src="${src}" alt="" loading="lazy">
+            <span th:text="${c.name}">Traditional</span>
+        </a>
+    </nav>
 
     <h2>Available now</h2>
     <p class="muted" th:if="${#lists.isEmpty(foods)}">No food is available right now. Check back soon.</p>
@@ -52,6 +69,7 @@
         <a class="btn" th:href="@{/register/seller}">Start selling</a>
     </div>
 </main>
+</div>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>
