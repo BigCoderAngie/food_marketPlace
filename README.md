@@ -32,6 +32,10 @@ A web marketplace where Windhoek home cooks, food stalls, bakeries and restauran
 - Bring the new look to the seller pages, e.g. cover photos on seller profiles.
 - Later: an online payment provider (PayToday, DPO Pay, Paygate) that splits each payment, so commission is collected automatically. Check the Bank of Namibia rules first.
 
+## Put it online
+
+See [DEPLOY.md](DEPLOY.md): Railway with MySQL, built from the `Dockerfile`, with secrets in environment variables.
+
 ## Run it
 
 You need **Java 25 (LTS)**. Nothing else: by default the app uses an embedded H2 database stored in `./data`.
