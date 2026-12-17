@@ -40,13 +40,16 @@ public class AdminController {
     private final NotificationRepository notificationRepo;
     private final CommissionService commission;
     private final VerificationService verification;
+    private final AccountService accounts;
     private final CurrentUser currentUser;
 
     public AdminController(SellerService sellers, OrderService orders, ReviewService reviews, MenuService menus,
                            ReportService reports, OrderRepository orderRepo, UserRepository users,
                            AuditLogRepository auditLogs, NotificationRepository notificationRepo,
-                           CommissionService commission, VerificationService verification, CurrentUser currentUser) {
+                           CommissionService commission, VerificationService verification, AccountService accounts,
+                           CurrentUser currentUser) {
         this.verification = verification;
+        this.accounts = accounts;
         this.sellers = sellers;
         this.orders = orders;
         this.reviews = reviews;
@@ -233,6 +236,16 @@ public class AdminController {
     public String users(Model model) {
         model.addAttribute("users", users.findAllByOrderByCreatedAtDesc());
         return "admin/users";
+    }
+
+    /** For someone who forgot their password. The temporary password is shown once, to pass on by phone. */
+    @PostMapping("/users/{id}/reset-password")
+    public String resetPassword(@PathVariable Long id, RedirectAttributes flash) {
+        var user = users.findById(id).orElseThrow(() -> new NotFoundException("User not found"));
+        String temp = accounts.resetPassword(id, currentUser.details().orElseThrow().getId(), currentUser.label());
+        flash.addFlashAttribute("ok", "Temporary password for " + user.getName() + " (" + user.getContact() + "): " + temp
+                + ". Give it to them by phone, not by email or chat. They must choose their own password when they log in.");
+        return "redirect:/admin/users";
     }
 
     @GetMapping("/audit")

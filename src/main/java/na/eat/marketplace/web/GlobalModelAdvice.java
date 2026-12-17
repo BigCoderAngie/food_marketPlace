@@ -5,6 +5,7 @@ import na.eat.marketplace.config.AppUserDetails;
 import na.eat.marketplace.service.BusinessException;
 import na.eat.marketplace.service.Cart;
 import na.eat.marketplace.service.NotificationService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -19,11 +20,29 @@ public class GlobalModelAdvice {
     private final CurrentUser currentUser;
     private final Cart cart;
     private final NotificationService notifications;
+    private final String supportContact;
+    private final boolean demoData;
 
-    public GlobalModelAdvice(CurrentUser currentUser, Cart cart, NotificationService notifications) {
+    public GlobalModelAdvice(CurrentUser currentUser, Cart cart, NotificationService notifications,
+                             @Value("${eatna.support-contact:}") String supportContact,
+                             @Value("${eatna.seed-demo-data:false}") boolean demoData) {
         this.currentUser = currentUser;
         this.cart = cart;
         this.notifications = notifications;
+        this.supportContact = supportContact.isBlank() ? null : supportContact.trim();
+        this.demoData = demoData;
+    }
+
+    /** How people reach Eat.na, e.g. for a forgotten password. Null until set. */
+    @ModelAttribute("supportContact")
+    public String supportContact() {
+        return supportContact;
+    }
+
+    /** Demo logins are only shown when the demo accounts exist (never on the live site). */
+    @ModelAttribute("demoData")
+    public boolean demoData() {
+        return demoData;
     }
 
     @ModelAttribute("me")

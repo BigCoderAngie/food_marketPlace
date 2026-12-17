@@ -5,14 +5,24 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <nav th:replace="~{fragments/layout :: adminNav}"></nav>
 <main class="wrap">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
     <h1>Users</h1>
+    <p class="small muted">Someone forgot their password? First make sure it's really them, for example by calling the phone number
+        on their account. Then reset it and read the temporary password to them.</p>
     <div class="card table-wrap">
         <table>
-            <tr><th>Name</th><th>Phone</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr>
+            <tr><th>Name</th><th>Phone</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr>
             <tr th:each="u : ${users}">
                 <td th:text="${u.name}"></td><td th:text="${u.phone}"></td><td th:text="${u.email}"></td>
-                <td th:text="${u.role}"></td><td th:text="${u.status}"></td>
+                <td th:text="${u.role}"></td>
+                <td><span th:text="${u.status}"></span> <span class="badge amber" th:if="${u.mustChangePassword}">Temporary password</span></td>
                 <td class="small" th:text="${@fmt.dateTime(u.createdAt)}"></td>
+                <td>
+                    <form th:unless="${me.id == u.id}" th:action="@{/admin/users/{id}/reset-password(id=${u.id})}" method="post" class="inline">
+                        <button class="btn small secondary" type="submit"
+                                th:attr="data-confirm=|Reset the password for ${u.name}? Their current password stops working.|">Reset password</button>
+                    </form>
+                </td>
             </tr>
         </table>
     </div>

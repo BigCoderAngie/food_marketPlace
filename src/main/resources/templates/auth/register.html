@@ -17,7 +17,9 @@
         <label for="password">Password</label>
         <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
         <div class="hint">At least 8 characters.</div>
-        <button class="btn block" type="submit" style="margin-top:16px">Create account</button>
+        <p class="small" style="margin-top:16px">By creating an account you agree to the <a th:href="@{/terms}" target="_blank">terms</a>
+            and our <a th:href="@{/privacy}" target="_blank">privacy notice</a>.</p>
+        <button class="btn block" type="submit">Create account</button>
     </form>
     <p>Already have an account? <a th:href="@{/login}">Log in</a>. Want to sell food? <a th:href="@{/register/seller}">Register as a seller</a>.</p>
 </main>

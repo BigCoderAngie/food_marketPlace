@@ -16,7 +16,9 @@
     </form>
     <p>New here? <a th:href="@{/register(next=${continuingCheckout ? 'checkout' : null})}">Create a customer account</a>
         or <a th:href="@{/register/seller}">register as a seller</a>.</p>
-    <details class="card small">
+    <p class="small muted"><strong>Forgot your password?</strong> Contact Eat.na<span th:if="${supportContact}" th:text="| on ${supportContact}|"></span>
+        from the phone number on your account. We'll check it's you and give you a temporary password.</p>
+    <details class="card small" th:if="${demoData}">
         <summary>Demo accounts</summary>
         <p style="margin-top:8px">Customer: <code>demo@eat.na</code> / <code>demo12345</code><br>
             Seller: <code>meme@eat.na</code> / <code>seller1234</code> (also kapana@, bakery@, lunch@, fish@)<br>

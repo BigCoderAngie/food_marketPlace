@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Privacy')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap" style="max-width:760px">
+    <!-- DRAFT: have this checked by a lawyer before the public launch. -->
+    <h1>Privacy</h1>
+    <p class="muted">How Eat.na uses the information you give us. Last updated: 17 December 2026.</p>
+
+    <h2>What we collect</h2>
+    <ul>
+        <li><strong>Your account:</strong> name, phone number, email address if you give one, and your password (stored scrambled, so nobody at Eat.na can read it).</li>
+        <li><strong>Your orders:</strong> what you ordered, when, pickup or delivery, your delivery suburb and landmark, and the phone number for the order.</li>
+        <li><strong>If you sell:</strong> your shop details, menu and photos, and the documents you upload to be verified: your ID or passport,
+            photos of your kitchen or stall, and a health certificate if you add one.</li>
+        <li><strong>Reviews</strong> you write, and messages Eat.na sends you.</li>
+        <li><strong>Basic technical records</strong> needed to run the site securely, such as when you logged in.</li>
+    </ul>
+
+    <h2>Why we use it</h2>
+    <ul>
+        <li>To run the marketplace: show menus, pass orders to sellers, and tell you when your order changes.</li>
+        <li>To check sellers are who they say they are before their shop goes live, so customers can trust the food.</li>
+        <li>To bill sellers the monthly Eat.na fee.</li>
+        <li>To prevent fraud and misuse, and to sort out problems with orders.</li>
+    </ul>
+    <p>We don't sell your information, and we don't use it for advertising.</p>
+
+    <h2>Who can see it</h2>
+    <ul>
+        <li><strong>Sellers</strong> see your name, phone number and delivery details for orders you place with them, so they can prepare and hand over your food.</li>
+        <li><strong>Customers</strong> see a seller's public shop: name, suburb, menu, photos, hours and reviews. Never their ID or verification documents.</li>
+        <li><strong>Verification documents</strong> (ID, kitchen photos, health certificate) are kept separately from the public site. Only Eat.na admins and the seller who uploaded them can open them.</li>
+        <li><strong>Service providers</strong> who host the site and its database for us. Their servers may be outside Namibia.
+            We only share what they need to provide the service.</li>
+        <li><strong>Authorities</strong>, if the law requires it.</li>
+    </ul>
+
+    <h2>How long we keep it</h2>
+    <p>We keep your account and order history while your account is open, and for as long afterwards as we need it for accounting, the law, or resolving disputes.
+        We keep sellers' verification documents while they sell on Eat.na and for a limited time afterwards, then delete them.</p>
+
+    <h2>Your choices</h2>
+    <p>You can ask us for a copy of the information we hold about you, to correct it, or to close your account and delete it,
+        unless we have to keep something by law. Contact us<span th:if="${supportContact}" th:text="| on ${supportContact}|"></span>.</p>
+
+    <h2>Keeping it safe</h2>
+    <p>Passwords are stored scrambled. The site uses an encrypted connection (HTTPS). Verification documents can't be opened from the public site.
+        No system is perfectly secure, so please use a password you don't use anywhere else.</p>
+
+    <h2>Changes</h2>
+    <p>If we change how we use your information, we'll update this page and the date at the top.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

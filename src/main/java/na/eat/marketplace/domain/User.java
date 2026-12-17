@@ -39,6 +39,10 @@ public class User {
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** Set when an admin gives out a temporary password: the user must choose their own before going on. */
+    @Column(columnDefinition = "boolean default false not null")
+    private boolean mustChangePassword = false;
+
     public String getContact() {
         return phone != null ? phone : email;
     }

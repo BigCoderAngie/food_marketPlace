@@ -28,7 +28,10 @@ EATNA_ADMIN_EMAIL=<your email>
 EATNA_ADMIN_PASSWORD=<a strong password, at least 10 characters>
 EATNA_COMMISSION_PAYMENTINSTRUCTIONS=<your bank and eWallet details, as on your PC>
 EATNA_BASE_URL=https://<your domain>
+EATNA_SUPPORTCONTACT=<how people reach you, e.g. WhatsApp 081 000 0000>
 ```
+
+`EATNA_SUPPORTCONTACT` appears on the login page and in the footer. People who forget their password contact you there. An admin then resets it under **Admin › Users**.
 
 The `${{MySQL...}}` lines link the app to the database. Railway fills them in for you, so leave them exactly as they are.
 

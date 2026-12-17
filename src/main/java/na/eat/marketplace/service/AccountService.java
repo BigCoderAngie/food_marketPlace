@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.Optional;
 
 /** Registration and login by email or phone (FR-AC-01, FR-AC-02). */
@@ -79,6 +80,46 @@ public class AccountService implements UserDetailsService {
         sellers.save(seller);
         audit.log(owner.getContact(), "SELLER_REGISTERED", "Seller", seller.getId(), seller.getName());
         return seller;
+    }
+
+    // --- Passwords ---
+
+    private static final String TEMP_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    /**
+     * For someone who forgot their password: gives them a temporary one, which an admin passes on by
+     * phone. They must choose their own the next time they log in. Returns the temporary password.
+     */
+    @Transactional
+    public String resetPassword(Long userId, Long adminId, String admin) {
+        User user = get(userId);
+        if (user.getId().equals(adminId)) throw new BusinessException("Use Change password for your own account.");
+        StringBuilder temp = new StringBuilder();
+        for (int i = 0; i < 10; i++) {
+            if (i == 5) temp.append('-');
+            temp.append(TEMP_ALPHABET.charAt(RANDOM.nextInt(TEMP_ALPHABET.length())));
+        }
+        user.setPasswordHash(encoder.encode(temp.toString()));
+        user.setMustChangePassword(true);
+        audit.log(admin, "PASSWORD_RESET", "User", user.getId(), user.getContact());
+        return temp.toString();
+    }
+
+    @Transactional
+    public void changePassword(Long userId, String current, String newPassword, String repeat) {
+        User user = get(userId);
+        if (current == null || !encoder.matches(current, user.getPasswordHash())) throw new BusinessException("Your current password isn't right.");
+        if (newPassword == null || newPassword.length() < 8) throw new BusinessException("Use a new password of at least 8 characters.");
+        if (!newPassword.equals(repeat)) throw new BusinessException("The two new passwords don't match.");
+        if (encoder.matches(newPassword, user.getPasswordHash())) throw new BusinessException("Choose a password different from the current one.");
+        user.setPasswordHash(encoder.encode(newPassword));
+        user.setMustChangePassword(false);
+        audit.log(user.getContact(), "PASSWORD_CHANGED", "User", user.getId(), null);
+    }
+
+    public boolean mustChangePassword(Long userId) {
+        return users.findById(userId).map(User::isMustChangePassword).orElse(false);
     }
 
     private User newUser(String name, String email, String phone, String password, Role role) {

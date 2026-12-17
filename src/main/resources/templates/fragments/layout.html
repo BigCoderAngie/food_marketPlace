@@ -44,6 +44,11 @@
         <p><strong>Eat.na</strong> connects you with home cooks, food stalls, bakeries and restaurants in Windhoek.
             Sellers are verified before they appear. Sellers are responsible for food quality, preparation and allergens.</p>
         <p class="small">Prices in Namibian dollars (N$). Payment is made to the seller; Eat.na does not hold your money.</p>
+        <p class="small">
+            <a th:href="@{/terms}">Terms</a> · <a th:href="@{/privacy}">Privacy</a>
+            <th:block th:if="${me != null}"> · <a th:href="@{/account/password}">Change password</a></th:block>
+            <th:block th:if="${supportContact}"> · Contact: <span th:text="${supportContact}"></span></th:block>
+        </p>
     </div>
 </footer>
 

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Terms')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap" style="max-width:760px">
+    <!-- DRAFT: have this checked by a lawyer before the public launch. -->
+    <h1>Terms of use</h1>
+    <p class="muted">The rules for using Eat.na. Last updated: 17 December 2026.</p>
+
+    <h2>What Eat.na is</h2>
+    <p>Eat.na is a website that connects customers with home cooks, food stalls, bakeries and restaurants, mainly in Windhoek.
+        Eat.na doesn't cook, sell or deliver food. When you order, your agreement for the food is with the seller.
+        You pay the seller directly; Eat.na does not hold your money.</p>
+
+    <h2>Accounts</h2>
+    <ul>
+        <li>Give your real name and a phone number that works. Keep your password to yourself.</li>
+        <li>You're responsible for what happens on your account. Tell us straight away if you think someone else is using it.</li>
+        <li>We may suspend or close accounts that break these rules or are used for fraud.</li>
+    </ul>
+
+    <h2>For customers</h2>
+    <ul>
+        <li>A seller has a set time to accept your order. If they don't, it expires and you aren't charged.</li>
+        <li>Pay the seller in the way they ask (cash, eWallet or EFT) and collect your order on time, or be available for delivery.</li>
+        <li>Check the allergen information on each dish and ask the seller if you're unsure. Sellers provide this information, not Eat.na.</li>
+        <li>If something goes wrong with an order, contact the seller first. If you can't sort it out, contact Eat.na.</li>
+    </ul>
+
+    <h2>For sellers</h2>
+    <ul>
+        <li>Your shop goes live only after we verify you. The documents you give us must be real and your own.</li>
+        <li>You must be allowed to sell the food you list. You're responsible for its quality, hygiene, preparation and storage,
+            and for accurate descriptions, prices and allergen information.</li>
+        <li>Prepare the orders you accept, as described, by the time you promise.</li>
+        <li>Listing is free. Each month you pay Eat.na <strong th:text="${rate}">8%</strong> of the food price of your completed orders
+            (not delivery fees, and nothing on rejected, expired or cancelled orders). You'll get a monthly statement to pay by its due date.
+            If fees stay unpaid, we may put your shop on hold until they're paid.</li>
+        <li>We may suspend or remove a shop that breaks these rules, puts customers at risk, or gets serious complaints.</li>
+    </ul>
+
+    <h2>Reviews</h2>
+    <p>Reviews must be honest and about a real order. We may remove reviews that are abusive, fake or not about the food or service.</p>
+
+    <h2>Our responsibility</h2>
+    <p>We work to keep Eat.na running and to verify sellers carefully, but we can't guarantee the site will always be available
+        or that every seller will always meet the standard. As far as the law allows, Eat.na isn't responsible for the food itself,
+        or for losses caused by a seller or customer. Nothing in these terms takes away rights you have by law.</p>
+
+    <h2>Changes and contact</h2>
+    <p>We may update these terms; the date at the top shows the latest version. If you keep using Eat.na after a change, the new terms apply.
+        Questions? Contact us<span th:if="${supportContact}" th:text="| on ${supportContact}|"></span>.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -44,7 +44,9 @@
         <input id="healthCertificate" name="healthCertificate" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
         <div class="hint">If you have one from your town council. Once we've checked it, customers see a
             "Health certificate" badge on your shop. You can also add it later.</div>
-        <button class="btn block" type="submit" style="margin-top:16px">Create my shop</button>
+        <p class="small" style="margin-top:16px">By creating your shop you agree to the <a th:href="@{/terms}" target="_blank">terms</a>,
+            including the monthly fee, and to our <a th:href="@{/privacy}" target="_blank">privacy notice</a>.</p>
+        <button class="btn block" type="submit">Create my shop</button>
     </form>
 </main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
